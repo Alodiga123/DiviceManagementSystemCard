@@ -1,0 +1,33 @@
+{
+  "generator-jhipster": {
+    "applicationIndex": 0,
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "RfidScanner",
+    "buildTool": "maven",
+    "cacheProvider": "ehcache",
+    "clientFramework": "angular",
+    "clientPackageManager": "npm",
+    "databaseType": "sql",
+    "devDatabaseType": "postgresql",
+    "devServerPort": 4200,
+    "enableHibernateCache": true,
+    "enableSwaggerCodegen": false,
+    "enableTranslation": true,
+    "entities": ["Serial", "Client", "Device", "Comunication", "Session", "SessionSettings"],
+    "jhipsterVersion": "8.1.0",
+    "jwtSecretKey": "NWY0NTgxZGQxNDM1NTdiZDEzZGYwYzdmOWFjNDg2ZmUxZTNjMzBjZDU4Y2E5M2UzODk3NmEzY2JlYmVhZWM2N2NiYjAwOTJkNTNlMDFmNzMxZmI4N2RlOGYzOTEzZTk0MGZiZWZiZWYyNzRjYzc0NWU5YjE3MzRiMmUxNzdiOTg=",
+    "languages": ["en", "es"],
+    "lastLiquibaseTimestamp": 1740493297000,
+    "messageBroker": false,
+    "nativeLanguage": "en",
+    "packageFolder": "com/alodiga/rfidscanner",
+    "packageName": "com.alodiga.rfidscanner",
+    "prodDatabaseType": "postgresql",
+    "reactive": false,
+    "searchEngine": false,
+    "serverPort": "4052",
+    "serviceDiscoveryType": "eureka",
+    "testFrameworks": ["cypress"]
+  }
+}

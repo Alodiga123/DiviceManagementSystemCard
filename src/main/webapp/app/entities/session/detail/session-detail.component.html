@@ -1,0 +1,50 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (session) {
+      <div>
+        <h2 data-cy="sessionDetailsHeading"><span jhiTranslate="rfidScannerApp.session.detail.title">Session</span></h2>
+
+        <hr />
+
+        <jhi-alert-error></jhi-alert-error>
+
+        <jhi-alert></jhi-alert>
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ session.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.session.sesionUUID">Sesion UUID</span></dt>
+          <dd>
+            <span>{{ session.sesionUUID }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.session.activeUUID">Active UUID</span></dt>
+          <dd>
+            <span>{{ session.activeUUID | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.session.validUntil">Valid Until</span></dt>
+          <dd>
+            <span>{{ session.validUntil | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.session.serial">Serial</span></dt>
+          <dd>
+            @if (session.serial) {
+              <div>
+                <a [routerLink]="['/serial', session.serial.id, 'view']">{{ session.serial.serialDevice }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/session', session.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

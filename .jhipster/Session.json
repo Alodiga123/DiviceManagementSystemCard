@@ -1,0 +1,36 @@
+{
+  "annotations": {
+    "changelogDate": "20250225142037"
+  },
+  "applications": ["RfidScanner"],
+  "dto": "mapstruct",
+  "entityTableName": "session",
+  "fields": [
+    {
+      "fieldName": "sesionUUID",
+      "fieldType": "UUID"
+    },
+    {
+      "fieldName": "activeUUID",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "validUntil",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Session",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "serialDevice",
+      "otherEntityName": "serial",
+      "relationshipName": "serial",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

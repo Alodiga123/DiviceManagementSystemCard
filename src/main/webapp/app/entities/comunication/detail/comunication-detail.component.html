@@ -1,0 +1,58 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (comunication) {
+      <div>
+        <h2 data-cy="comunicationDetailsHeading"><span jhiTranslate="rfidScannerApp.comunication.detail.title">Comunication</span></h2>
+
+        <hr />
+
+        <jhi-alert-error></jhi-alert-error>
+
+        <jhi-alert></jhi-alert>
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ comunication.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.comunication.cardData">Card Data</span></dt>
+          <dd>
+            <span>{{ comunication.cardData }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.comunication.cipher">Cipher</span></dt>
+          <dd>
+            <span>{{ comunication.cipher }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.comunication.date">Date</span></dt>
+          <dd>
+            <span>{{ comunication.date | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.comunication.serial">Serial</span></dt>
+          <dd>
+            @if (comunication.serial) {
+              <div>
+                <a [routerLink]="['/serial', comunication.serial.id, 'view']">{{ comunication.serial.serialDevice }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="rfidScannerApp.comunication.session">Session</span></dt>
+          <dd>
+            @if (comunication.session) {
+              <div>
+                <a [routerLink]="['/session', comunication.session.id, 'view']">{{ comunication.session.sesionUUID }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left"></fa-icon>&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/comunication', comunication.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt"></fa-icon>&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

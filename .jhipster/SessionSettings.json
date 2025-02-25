@@ -1,0 +1,20 @@
+{
+  "annotations": {
+    "changelogDate": "20250225142137"
+  },
+  "applications": ["RfidScanner"],
+  "dto": "mapstruct",
+  "entityTableName": "session_settings",
+  "fields": [
+    {
+      "fieldName": "sessionTimelongHours",
+      "fieldType": "Integer"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "SessionSettings",
+  "pagination": "pagination",
+  "relationships": [],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

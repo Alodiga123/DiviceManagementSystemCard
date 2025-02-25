@@ -1,0 +1,28 @@
+{
+  "rfidScannerApp": {
+    "comunication": {
+      "home": {
+        "title": "Comunications",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Comunication",
+        "createOrEditLabel": "Crear o editar Comunication",
+        "notFound": "Ningún Comunications encontrado"
+      },
+      "created": "Un nuevo Comunication ha sido creado con el identificador {{ param }}",
+      "updated": "Un Comunication ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Comunication ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Comunication {{ id }}?"
+      },
+      "detail": {
+        "title": "Comunication"
+      },
+      "id": "ID",
+      "cardData": "Card Data",
+      "cipher": "Cipher",
+      "date": "Date",
+      "serial": "Serial",
+      "session": "Session"
+    }
+  }
+}

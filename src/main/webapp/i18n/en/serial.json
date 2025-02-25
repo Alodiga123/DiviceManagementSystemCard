@@ -1,0 +1,25 @@
+{
+  "rfidScannerApp": {
+    "serial": {
+      "home": {
+        "title": "Serials",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Serial",
+        "createOrEditLabel": "Create or edit a Serial",
+        "notFound": "No Serials found"
+      },
+      "created": "A new Serial is created with identifier {{ param }}",
+      "updated": "A Serial is updated with identifier {{ param }}",
+      "deleted": "A Serial is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Serial {{ id }}?"
+      },
+      "detail": {
+        "title": "Serial"
+      },
+      "id": "ID",
+      "serialDevice": "Serial Device",
+      "activationDate": "Activation Date"
+    }
+  }
+}

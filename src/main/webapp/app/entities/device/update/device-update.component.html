@@ -1,0 +1,132 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-device-heading" data-cy="DeviceCreateUpdateHeading" jhiTranslate="rfidScannerApp.device.home.createOrEditLabel">
+        Create or edit a Device
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.device.lastComunication" for="field_lastComunication"
+            >Last Comunication</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="lastComunication"
+            id="field_lastComunication"
+            data-cy="lastComunication"
+            formControlName="lastComunication"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.device.lastIpUsed" for="field_lastIpUsed">Last Ip Used</label>
+          <input
+            type="text"
+            class="form-control"
+            name="lastIpUsed"
+            id="field_lastIpUsed"
+            data-cy="lastIpUsed"
+            formControlName="lastIpUsed"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.device.firstStartInDay" for="field_firstStartInDay"
+            >First Start In Day</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="firstStartInDay"
+            id="field_firstStartInDay"
+            data-cy="firstStartInDay"
+            formControlName="firstStartInDay"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.device.lastStartInDay" for="field_lastStartInDay">Last Start In Day</label>
+          <input
+            type="text"
+            class="form-control"
+            name="lastStartInDay"
+            id="field_lastStartInDay"
+            data-cy="lastStartInDay"
+            formControlName="lastStartInDay"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.device.deviceHealth" for="field_deviceHealth">Device Health</label>
+          <select class="form-control" name="deviceHealth" formControlName="deviceHealth" id="field_deviceHealth" data-cy="deviceHealth">
+            <option [ngValue]="null">{{ 'rfidScannerApp.HealthDevice.null' | translate }}</option>
+            @for (healthDevice of healthDeviceValues; track $index) {
+              <option [value]="healthDevice">{{ 'rfidScannerApp.HealthDevice.' + healthDevice | translate }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.device.client" for="field_client">Client</label>
+          <select
+            class="form-control"
+            id="field_client"
+            data-cy="client"
+            name="client"
+            formControlName="client"
+            [compareWith]="compareClient"
+          >
+            <option [ngValue]="null"></option>
+            @for (clientOption of clientsSharedCollection; track $index) {
+              <option [ngValue]="clientOption">{{ clientOption.nameClient }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.device.serial" for="field_serial">Serial</label>
+          <select
+            class="form-control"
+            id="field_serial"
+            data-cy="serial"
+            name="serial"
+            formControlName="serial"
+            [compareWith]="compareSerial"
+          >
+            <option [ngValue]="null"></option>
+            @for (serialOption of serialsSharedCollection; track $index) {
+              <option [ngValue]="serialOption">{{ serialOption.serialDevice }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

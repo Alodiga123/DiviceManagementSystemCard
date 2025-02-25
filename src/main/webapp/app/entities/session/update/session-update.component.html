@@ -1,0 +1,95 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-session-heading" data-cy="SessionCreateUpdateHeading" jhiTranslate="rfidScannerApp.session.home.createOrEditLabel">
+        Create or edit a Session
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.session.sesionUUID" for="field_sesionUUID">Sesion UUID</label>
+          <input
+            type="text"
+            class="form-control"
+            name="sesionUUID"
+            id="field_sesionUUID"
+            data-cy="sesionUUID"
+            formControlName="sesionUUID"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.session.activeUUID" for="field_activeUUID">Active UUID</label>
+          <div class="d-flex">
+            <input
+              id="field_activeUUID"
+              data-cy="activeUUID"
+              type="datetime-local"
+              class="form-control"
+              name="activeUUID"
+              formControlName="activeUUID"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.session.validUntil" for="field_validUntil">Valid Until</label>
+          <div class="d-flex">
+            <input
+              id="field_validUntil"
+              data-cy="validUntil"
+              type="datetime-local"
+              class="form-control"
+              name="validUntil"
+              formControlName="validUntil"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.session.serial" for="field_serial">Serial</label>
+          <select
+            class="form-control"
+            id="field_serial"
+            data-cy="serial"
+            name="serial"
+            formControlName="serial"
+            [compareWith]="compareSerial"
+          >
+            <option [ngValue]="null"></option>
+            @for (serialOption of serialsSharedCollection; track $index) {
+              <option [ngValue]="serialOption">{{ serialOption.serialDevice }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

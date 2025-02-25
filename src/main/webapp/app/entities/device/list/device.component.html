@@ -1,0 +1,165 @@
+<div>
+  <h2 id="page-heading" data-cy="DeviceHeading">
+    <span jhiTranslate="rfidScannerApp.device.home.title">Devices</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading">
+        <fa-icon icon="sync" [spin]="isLoading"></fa-icon>
+        <span jhiTranslate="rfidScannerApp.device.home.refreshListLabel">Refresh list</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-device"
+        [routerLink]="['/device/new']"
+      >
+        <fa-icon icon="plus"></fa-icon>
+        <span jhiTranslate="rfidScannerApp.device.home.createLabel">Create a new Device</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error></jhi-alert-error>
+
+  <jhi-alert></jhi-alert>
+
+  <jhi-filter [filters]="filters"></jhi-filter>
+
+  @if (devices?.length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="rfidScannerApp.device.home.notFound">No Devices found</span>
+    </div>
+  }
+
+  @if (devices && devices.length > 0) {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(predicate)]="predicate" [(ascending)]="ascending" (sortChange)="navigateToWithComponentValues()">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="lastComunication">
+              <div class="d-flex">
+                <span jhiTranslate="rfidScannerApp.device.lastComunication">Last Comunication</span>
+
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="lastIpUsed">
+              <div class="d-flex">
+                <span jhiTranslate="rfidScannerApp.device.lastIpUsed">Last Ip Used</span>
+
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="firstStartInDay">
+              <div class="d-flex">
+                <span jhiTranslate="rfidScannerApp.device.firstStartInDay">First Start In Day</span>
+
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="lastStartInDay">
+              <div class="d-flex">
+                <span jhiTranslate="rfidScannerApp.device.lastStartInDay">Last Start In Day</span>
+
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="deviceHealth">
+              <div class="d-flex">
+                <span jhiTranslate="rfidScannerApp.device.deviceHealth">Device Health</span>
+
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="client.nameClient">
+              <div class="d-flex">
+                <span jhiTranslate="rfidScannerApp.device.client">Client</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="serial.serialDevice">
+              <div class="d-flex">
+                <span jhiTranslate="rfidScannerApp.device.serial">Serial</span>
+                <fa-icon class="p-1" icon="sort"></fa-icon>
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (device of devices; track trackId) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/device', device.id, 'view']">{{ device.id }}</a>
+              </td>
+              <td>{{ device.lastComunication }}</td>
+              <td>{{ device.lastIpUsed }}</td>
+              <td>{{ device.firstStartInDay }}</td>
+              <td>{{ device.lastStartInDay }}</td>
+              <td jhiTranslate="{{ 'rfidScannerApp.HealthDevice.' + device.deviceHealth }}">{{ device.deviceHealth }}</td>
+              <td>
+                @if (device.client) {
+                  <div>
+                    <a [routerLink]="['/client', device.client.id, 'view']">{{ device.client.nameClient }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (device.serial) {
+                  <div>
+                    <a [routerLink]="['/serial', device.serial.id, 'view']">{{ device.serial.serialDevice }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/device', device.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye"></fa-icon>
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                  </a>
+
+                  <a [routerLink]="['/device', device.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt"></fa-icon>
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(device)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times"></fa-icon>
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (devices && devices.length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page, totalItems: totalItems, itemsPerPage: itemsPerPage }"></jhi-item-count>
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems"
+          [page]="page"
+          [pageSize]="itemsPerPage"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        ></ngb-pagination>
+      </div>
+    </div>
+  }
+</div>

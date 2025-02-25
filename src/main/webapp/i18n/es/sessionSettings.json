@@ -1,0 +1,24 @@
+{
+  "rfidScannerApp": {
+    "sessionSettings": {
+      "home": {
+        "title": "Session Settings",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Session Settings",
+        "createOrEditLabel": "Crear o editar Session Settings",
+        "notFound": "Ningún Session Settings encontrado"
+      },
+      "created": "Un nuevo Session Settings ha sido creado con el identificador {{ param }}",
+      "updated": "Un Session Settings ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Session Settings ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Session Settings {{ id }}?"
+      },
+      "detail": {
+        "title": "Session Settings"
+      },
+      "id": "ID",
+      "sessionTimelongHours": "Session Timelong Hours"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "annotations": {
+    "changelogDate": "20250225141937"
+  },
+  "applications": ["RfidScanner"],
+  "dto": "mapstruct",
+  "entityTableName": "comunication",
+  "fields": [
+    {
+      "fieldName": "cardData",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "cipher",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "date",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Comunication",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "serialDevice",
+      "otherEntityName": "serial",
+      "relationshipName": "serial",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "sesionUUID",
+      "otherEntityName": "session",
+      "relationshipName": "session",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

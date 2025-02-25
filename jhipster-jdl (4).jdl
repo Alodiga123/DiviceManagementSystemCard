@@ -1,0 +1,86 @@
+application {
+  config {
+    baseName RfidScanner
+    languages [en, es]
+    applicationType monolith
+    packageName com.alodiga.rfidscanner
+    serviceDiscoveryType eureka
+    cacheProvider ehcache
+    serverPort 4052
+    enableHibernateCache true
+    authenticationType jwt
+    databaseType sql
+    devDatabaseType postgresql
+    prodDatabaseType postgresql
+    searchEngine false
+    enableTranslation true
+    messageBroker false
+    serviceDiscoveryType eureka
+    enableSwaggerCodegen false
+    buildTool maven
+    clientPackageManager npm
+    clientFramework angularX
+    testFrameworks [cypress]
+    reactive false
+  }
+  entities *
+}
+
+entity Serial{
+	serialDevice String 
+	activationDate Instant
+}
+entity Client{
+	nameClient String 
+    devicesAsociated Integer
+    
+}
+
+entity Device{
+	lastComunication String
+    lastIpUsed String
+    firstStartInDay String
+    lastStartInDay String
+    deviceHealth HealthDevice
+}
+entity Comunication{
+	cardData String
+    cipher String
+    date Instant
+    
+
+}
+entity Session{
+	sesionUUID UUID 
+    activeUUID Instant
+    validUntil Instant
+
+}
+entity SessionSettings{
+	sessionTimelongHours Integer
+}
+
+enum HealthDevice{
+	ACTIVE,
+    REGULAR,
+    DANGER,
+    OFFLINE
+	
+}
+
+relationship ManyToOne{
+	Device{client(nameClient)} to Client
+	Comunication{serial(serialDevice)} to Serial
+	Comunication{session(sesionUUID)} to Session
+    Device{serial(serialDevice)} to Serial
+    Session{serial(serialDevice)} to Serial
+}
+
+
+
+
+dto Device , Comunication , Serial , Client , Session , SessionSettings with mapstruct
+service Device , Comunication , Serial , Client , Session , SessionSettings with serviceClass
+paginate Device , Comunication , Serial , Client , Session , SessionSettings with pagination
+filter Device , Comunication , Serial , Client , Session , SessionSettings
+

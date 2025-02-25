@@ -1,0 +1,52 @@
+{
+  "annotations": {
+    "changelogDate": "20250225141837"
+  },
+  "applications": ["RfidScanner"],
+  "dto": "mapstruct",
+  "entityTableName": "device",
+  "fields": [
+    {
+      "fieldName": "lastComunication",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "lastIpUsed",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "firstStartInDay",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "lastStartInDay",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "deviceHealth",
+      "fieldType": "HealthDevice",
+      "fieldValues": "ACTIVE,REGULAR,DANGER,OFFLINE"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Device",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "nameClient",
+      "otherEntityName": "client",
+      "relationshipName": "client",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "serialDevice",
+      "otherEntityName": "serial",
+      "relationshipName": "serial",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

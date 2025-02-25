@@ -1,0 +1,27 @@
+{
+  "rfidScannerApp": {
+    "session": {
+      "home": {
+        "title": "Sessions",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Session",
+        "createOrEditLabel": "Crear o editar Session",
+        "notFound": "Ningún Sessions encontrado"
+      },
+      "created": "Un nuevo Session ha sido creado con el identificador {{ param }}",
+      "updated": "Un Session ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Session ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Session {{ id }}?"
+      },
+      "detail": {
+        "title": "Session"
+      },
+      "id": "ID",
+      "sesionUUID": "Sesion UUID",
+      "activeUUID": "Active UUID",
+      "validUntil": "Valid Until",
+      "serial": "Serial"
+    }
+  }
+}

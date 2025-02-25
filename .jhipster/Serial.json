@@ -1,0 +1,24 @@
+{
+  "annotations": {
+    "changelogDate": "20250225141637"
+  },
+  "applications": ["RfidScanner"],
+  "dto": "mapstruct",
+  "entityTableName": "serial",
+  "fields": [
+    {
+      "fieldName": "serialDevice",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "activationDate",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Serial",
+  "pagination": "pagination",
+  "relationships": [],
+  "searchEngine": "no",
+  "service": "serviceClass"
+}

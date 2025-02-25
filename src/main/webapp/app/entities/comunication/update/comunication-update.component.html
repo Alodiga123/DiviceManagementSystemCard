@@ -1,0 +1,99 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" role="form" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-comunication-heading"
+        data-cy="ComunicationCreateUpdateHeading"
+        jhiTranslate="rfidScannerApp.comunication.home.createOrEditLabel"
+      >
+        Create or edit a Comunication
+      </h2>
+
+      <div>
+        <jhi-alert-error></jhi-alert-error>
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" jhiTranslate="global.field.id" for="field_id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.comunication.cardData" for="field_cardData">Card Data</label>
+          <input type="text" class="form-control" name="cardData" id="field_cardData" data-cy="cardData" formControlName="cardData" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.comunication.cipher" for="field_cipher">Cipher</label>
+          <input type="text" class="form-control" name="cipher" id="field_cipher" data-cy="cipher" formControlName="cipher" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.comunication.date" for="field_date">Date</label>
+          <div class="d-flex">
+            <input
+              id="field_date"
+              data-cy="date"
+              type="datetime-local"
+              class="form-control"
+              name="date"
+              formControlName="date"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.comunication.serial" for="field_serial">Serial</label>
+          <select
+            class="form-control"
+            id="field_serial"
+            data-cy="serial"
+            name="serial"
+            formControlName="serial"
+            [compareWith]="compareSerial"
+          >
+            <option [ngValue]="null"></option>
+            @for (serialOption of serialsSharedCollection; track $index) {
+              <option [ngValue]="serialOption">{{ serialOption.serialDevice }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" jhiTranslate="rfidScannerApp.comunication.session" for="field_session">Session</label>
+          <select
+            class="form-control"
+            id="field_session"
+            data-cy="session"
+            name="session"
+            formControlName="session"
+            [compareWith]="compareSession"
+          >
+            <option [ngValue]="null"></option>
+            @for (sessionOption of sessionsSharedCollection; track $index) {
+              <option [ngValue]="sessionOption">{{ sessionOption.sesionUUID }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban"></fa-icon>&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save"></fa-icon>&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
