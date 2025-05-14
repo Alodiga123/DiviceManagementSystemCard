@@ -5,6 +5,7 @@ import com.alodiga.rfidscanner.repository.SerialRepository;
 import com.alodiga.rfidscanner.service.dto.SerialDTO;
 import com.alodiga.rfidscanner.service.mapper.SerialMapper;
 import java.util.Optional;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -108,5 +109,11 @@ public class SerialService {
     public void delete(Long id) {
         log.debug("Request to delete Serial : {}", id);
         serialRepository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<SerialDTO> findSerial(String serial) {
+        log.debug("Request to get Serial : {}", serial);
+        return serialRepository.findOneSerial(serial).map(serialMapper::toDto);
     }
 }

@@ -5,6 +5,8 @@ import com.alodiga.rfidscanner.service.ClientQueryService;
 import com.alodiga.rfidscanner.service.ClientService;
 import com.alodiga.rfidscanner.service.criteria.ClientCriteria;
 import com.alodiga.rfidscanner.service.dto.ClientDTO;
+import com.alodiga.rfidscanner.service.dto.ClientRegisterDTO;
+import com.alodiga.rfidscanner.utils.ApiResponse;
 import com.alodiga.rfidscanner.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -17,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -198,5 +201,28 @@ public class ClientResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    @PostMapping("/register-client")
+    public ResponseEntity<ApiResponse> RegisterClient(@RequestBody ClientRegisterDTO clientRegisterDTO) throws URISyntaxException {
+        Optional<ClientDTO> checkClient = clientService.findAClient(clientRegisterDTO.getClient());
+        ClientDTO dataClient = checkClient.orElse(null);
+        ApiResponse apiResponse = new ApiResponse();
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        String message = "";
+        if (dataClient == null) {
+            ClientDTO toSave = new ClientDTO();
+            toSave.setNameClient(clientRegisterDTO.getClient());
+            toSave.setDevicesAsociated(0);
+            ClientDTO result = clientService.save(toSave);
+            message = "Client registered / Cliente registrado";
+            status = status.OK;
+            apiResponse.setData(result);
+        } else {
+            message = "Client is already registered / Cliente ya se encuentra registrado";
+        }
+        apiResponse.setMessage(message);
+        apiResponse.setStatus(status);
+        return ResponseEntity.status(status).body(apiResponse);
     }
 }

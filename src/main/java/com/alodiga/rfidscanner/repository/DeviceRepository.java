@@ -37,4 +37,7 @@ public interface DeviceRepository extends JpaRepository<Device, Long>, JpaSpecif
 
     @Query("select device from Device device left join fetch device.client left join fetch device.serial where device.id =:id")
     Optional<Device> findOneWithToOneRelationships(@Param("id") Long id);
+
+    @Query("select ci FROM Device ci WHERE ci.serial.serialDevice = :serialDevice")
+    Optional<Device> findOneClientBySerialDevice(@Param("serialDevice") String serialDevice);
 }

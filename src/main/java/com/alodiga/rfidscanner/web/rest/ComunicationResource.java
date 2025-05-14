@@ -1,22 +1,38 @@
 package com.alodiga.rfidscanner.web.rest;
 
+import com.alodiga.rfidscanner.domain.enumeration.HealthDevice;
 import com.alodiga.rfidscanner.repository.ComunicationRepository;
 import com.alodiga.rfidscanner.service.ComunicationQueryService;
 import com.alodiga.rfidscanner.service.ComunicationService;
+import com.alodiga.rfidscanner.service.DeviceService;
+import com.alodiga.rfidscanner.service.SerialService;
+import com.alodiga.rfidscanner.service.SessionService;
 import com.alodiga.rfidscanner.service.criteria.ComunicationCriteria;
+import com.alodiga.rfidscanner.service.dto.AskForTokenDTO;
+import com.alodiga.rfidscanner.service.dto.CardAnalizedDTO;
 import com.alodiga.rfidscanner.service.dto.ComunicationDTO;
+import com.alodiga.rfidscanner.service.dto.DeviceDTO;
+import com.alodiga.rfidscanner.service.dto.ResponseSessionToken;
+import com.alodiga.rfidscanner.service.dto.SerialDTO;
+import com.alodiga.rfidscanner.service.dto.SessionDTO;
+import com.alodiga.rfidscanner.utils.ApiResponse;
+import com.alodiga.rfidscanner.utils.IPValidator;
+import com.alodiga.rfidscanner.utils.UUIDValidator;
 import com.alodiga.rfidscanner.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -25,7 +41,8 @@ import tech.jhipster.web.util.PaginationUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
 /**
- * REST controller for managing {@link com.alodiga.rfidscanner.domain.Comunication}.
+ * REST controller for managing
+ * {@link com.alodiga.rfidscanner.domain.Comunication}.
  */
 @RestController
 @RequestMapping("/api/comunications")
@@ -44,21 +61,39 @@ public class ComunicationResource {
 
     private final ComunicationQueryService comunicationQueryService;
 
+    private final SerialService serialService;
+
+    private final SessionService sessionService;
+
+    private final DeviceResource deviceResource;
+
+    private final DeviceService deviceService;
+
     public ComunicationResource(
         ComunicationService comunicationService,
         ComunicationRepository comunicationRepository,
-        ComunicationQueryService comunicationQueryService
+        ComunicationQueryService comunicationQueryService,
+        SerialService serialService,
+        SessionService sessionService,
+        DeviceResource deviceResource,
+        DeviceService deviceService
     ) {
         this.comunicationService = comunicationService;
         this.comunicationRepository = comunicationRepository;
         this.comunicationQueryService = comunicationQueryService;
+        this.serialService = serialService;
+        this.sessionService = sessionService;
+        this.deviceResource = deviceResource;
+        this.deviceService = deviceService;
     }
 
     /**
      * {@code POST  /comunications} : Create a new comunication.
      *
      * @param comunicationDTO the comunicationDTO to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new comunicationDTO, or with status {@code 400 (Bad Request)} if the comunication has already an ID.
+     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and
+     * with body the new comunicationDTO, or with status
+     * {@code 400 (Bad Request)} if the comunication has already an ID.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
@@ -79,9 +114,11 @@ public class ComunicationResource {
      *
      * @param id the id of the comunicationDTO to save.
      * @param comunicationDTO the comunicationDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated comunicationDTO,
-     * or with status {@code 400 (Bad Request)} if the comunicationDTO is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the comunicationDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with
+     * body the updated comunicationDTO, or with status
+     * {@code 400 (Bad Request)} if the comunicationDTO is not valid, or with
+     * status {@code 500 (Internal Server Error)} if the comunicationDTO
+     * couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
@@ -109,14 +146,17 @@ public class ComunicationResource {
     }
 
     /**
-     * {@code PATCH  /comunications/:id} : Partial updates given fields of an existing comunication, field will ignore if it is null
+     * {@code PATCH  /comunications/:id} : Partial updates given fields of an
+     * existing comunication, field will ignore if it is null
      *
      * @param id the id of the comunicationDTO to save.
      * @param comunicationDTO the comunicationDTO to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated comunicationDTO,
-     * or with status {@code 400 (Bad Request)} if the comunicationDTO is not valid,
-     * or with status {@code 404 (Not Found)} if the comunicationDTO is not found,
-     * or with status {@code 500 (Internal Server Error)} if the comunicationDTO couldn't be updated.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with
+     * body the updated comunicationDTO, or with status
+     * {@code 400 (Bad Request)} if the comunicationDTO is not valid, or with
+     * status {@code 404 (Not Found)} if the comunicationDTO is not found, or
+     * with status {@code 500 (Internal Server Error)} if the comunicationDTO
+     * couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
@@ -149,7 +189,8 @@ public class ComunicationResource {
      *
      * @param pageable the pagination information.
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of comunications in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the
+     * list of comunications in body.
      */
     @GetMapping("")
     public ResponseEntity<List<ComunicationDTO>> getAllComunications(
@@ -167,7 +208,8 @@ public class ComunicationResource {
      * {@code GET  /comunications/count} : count all the comunications.
      *
      * @param criteria the criteria which the requested entities should match.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the count in body.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the
+     * count in body.
      */
     @GetMapping("/count")
     public ResponseEntity<Long> countComunications(ComunicationCriteria criteria) {
@@ -179,7 +221,8 @@ public class ComunicationResource {
      * {@code GET  /comunications/:id} : get the "id" comunication.
      *
      * @param id the id of the comunicationDTO to retrieve.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the comunicationDTO, or with status {@code 404 (Not Found)}.
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with
+     * body the comunicationDTO, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
     public ResponseEntity<ComunicationDTO> getComunication(@PathVariable("id") Long id) {
@@ -203,4 +246,95 @@ public class ComunicationResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
+
+    @PostMapping("/get-session-token")
+    public ResponseEntity<ApiResponse> getSessionToken(@RequestBody AskForTokenDTO askForTokenDTO) throws URISyntaxException {
+        log.debug("REST request to save Comunication : {}", askForTokenDTO);
+        IPValidator iPValidator = new IPValidator();
+        ApiResponse apiResponse = new ApiResponse();
+        String message = "";
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+        if (!iPValidator.isValidIPv4(askForTokenDTO.getIp())) {
+            message = "Invalid ip / ip invalida";
+        }
+        if (askForTokenDTO.getSerial().equals("")) {
+            message = "Serial is empty / El serial esta vacio";
+        }
+        Optional<SerialDTO> deviceSerial = serialService.findSerial(askForTokenDTO.getSerial());
+        SerialDTO dataDeviceSerial = deviceSerial.orElse(null);
+        if (dataDeviceSerial == null) {
+            message = "Intrusion alert this device didnt exists / Alerta de intrusion este dispostivo no existe";
+        }
+        if (message.equals("")) {
+            SessionDTO dataSession = sessionService.createSession(dataDeviceSerial);
+            ResponseSessionToken response = new ResponseSessionToken();
+            response.setActiveTime(dataSession.getActiveUUID());
+            response.setEndTime(dataSession.getValidUntil());
+            response.setSesionToken(dataSession.getSesionUUID());
+            status = status.OK;
+            apiResponse.setData(response);
+            message = "Logged correctly / Logueado correctamente";
+            Optional<DeviceDTO> deviceCheck = deviceService.findDeviceBySerial(dataDeviceSerial.getSerialDevice());
+            DeviceDTO deviceData = deviceCheck.orElse(null);
+            deviceData.setDeviceHealth(HealthDevice.ACTIVE);
+            deviceData.setFirstStartInDay(Instant.now().toString());
+            deviceData.setLastIpUsed(askForTokenDTO.getIp());
+            deviceData.setLastComunication("Logging...");
+
+            deviceResource.updateDevice(deviceData.getId(), deviceData);
+        }
+        apiResponse.setMessage(message);
+        apiResponse.setStatus(status);
+
+        return ResponseEntity.status(status).body(apiResponse);
+    }
+
+    @PostMapping("/read-card")
+    public ResponseEntity<ApiResponse> createComunication(@RequestBody CardAnalizedDTO cardAnalizedDTO) throws URISyntaxException {
+        ApiResponse apiResponse = new ApiResponse();
+        String message = "";
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        if (!UUIDValidator.isValidUUID(cardAnalizedDTO.getSessionUUID())) {
+            message = "Invalid session token / token de sesion invalido ";
+        }
+        if (cardAnalizedDTO.getCardUID().equals("")) {
+            message = "Invalid card data / Datos de tarjeta invalido";
+        }
+        if (cardAnalizedDTO.getCipher().equals("")) {
+            message = "invalid cipher / cifrado invalido";
+        }
+        if (UUIDValidator.isValidUUID(cardAnalizedDTO.getSessionUUID())) {
+            Optional<SessionDTO> sessionCheck = sessionService.SessionCheck(cardAnalizedDTO.getSessionUUID());
+            SessionDTO sessionData = sessionCheck.orElse(null);
+            if (sessionData == null) {
+                message = "invalid session UUID maybe has expired / UUID de session invalido tal vez expiro";
+            }
+        } else {
+            message = "invalid session token / token de sesion invalido";
+        }
+
+        if (message.equals("")) {
+            Optional<SessionDTO> sessionCheck = sessionService.SessionCheck(cardAnalizedDTO.getSessionUUID());
+            SessionDTO sessionData = sessionCheck.orElse(null);
+            ComunicationDTO comunication = new ComunicationDTO();
+            comunication.setCardData(cardAnalizedDTO.getCardUID());
+            comunication.setCipher(cardAnalizedDTO.getCipher());
+            comunication.setSession(sessionData);
+            comunication.setDate(Instant.now());
+            Optional<SerialDTO> serialDevice = serialService.findSerial(sessionData.getSerial().getSerialDevice());
+            SerialDTO dataSerialDevice = serialDevice.orElse(null);
+            comunication.setSerial(dataSerialDevice);
+            ComunicationDTO result = comunicationService.save(comunication);
+            message = "Card registered / Tarjeta registrada";
+            apiResponse.setData(result);
+            //ACA SE AGREGA TODO EL PROCESO INTERNO RELACIONADO AL PROCESAMIENTO DE LA TARJETA
+            status = status.OK;
+        }
+        apiResponse.setMessage(message);
+        apiResponse.setStatus(status);
+
+        return ResponseEntity.status(status).body(apiResponse);
+    }
 }
+//SerialService;

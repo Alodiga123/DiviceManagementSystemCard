@@ -1,13 +1,21 @@
 package com.alodiga.rfidscanner.web.rest;
 
+import com.alodiga.rfidscanner.domain.enumeration.HealthDevice;
 import com.alodiga.rfidscanner.repository.DeviceRepository;
+import com.alodiga.rfidscanner.service.ClientService;
 import com.alodiga.rfidscanner.service.DeviceQueryService;
 import com.alodiga.rfidscanner.service.DeviceService;
+import com.alodiga.rfidscanner.service.SerialService;
 import com.alodiga.rfidscanner.service.criteria.DeviceCriteria;
+import com.alodiga.rfidscanner.service.dto.ClientDTO;
 import com.alodiga.rfidscanner.service.dto.DeviceDTO;
+import com.alodiga.rfidscanner.service.dto.RegisterDevice;
+import com.alodiga.rfidscanner.service.dto.SerialDTO;
+import com.alodiga.rfidscanner.utils.ApiResponse;
 import com.alodiga.rfidscanner.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,6 +25,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -44,10 +53,26 @@ public class DeviceResource {
 
     private final DeviceQueryService deviceQueryService;
 
-    public DeviceResource(DeviceService deviceService, DeviceRepository deviceRepository, DeviceQueryService deviceQueryService) {
+    private final ClientService clientService;
+
+    private final SerialService serialService;
+
+    private final ClientResource clientResource;
+
+    public DeviceResource(
+        DeviceService deviceService,
+        DeviceRepository deviceRepository,
+        DeviceQueryService deviceQueryService,
+        ClientService clientService,
+        SerialService serialService,
+        ClientResource clientResource
+    ) {
         this.deviceService = deviceService;
         this.deviceRepository = deviceRepository;
         this.deviceQueryService = deviceQueryService;
+        this.clientService = clientService;
+        this.serialService = serialService;
+        this.clientResource = clientResource;
     }
 
     /**
@@ -198,5 +223,56 @@ public class DeviceResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    @PostMapping("device-register")
+    public ResponseEntity<ApiResponse> deviceRegister(@RequestBody RegisterDevice registerDevice) throws URISyntaxException {
+        ApiResponse apiResponse = new ApiResponse();
+        String message = "";
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
+        Optional<ClientDTO> checkClient = clientService.findAClient(registerDevice.getClient());
+        ClientDTO dataClient = checkClient.orElse(null);
+
+        Optional<SerialDTO> checkSerial = serialService.findSerial(registerDevice.getSerial());
+        SerialDTO dataSerial = checkSerial.orElse(null);
+
+        if (registerDevice.getClient().equals("")) {
+            message = "client cant be empty / el cliente no puede estar vacio";
+        }
+        if (dataClient == null) {
+            message = "This client didnt exist / Este cliente no existe ";
+        }
+        if (dataSerial != null) {
+            message = "This device is already registered to a client / Este dispositivo ya se encuentra registrado";
+        }
+        if (message.equals("")) {
+            DeviceDTO toSave = new DeviceDTO();
+            dataClient.setDevicesAsociated(dataClient.getDevicesAsociated() + 1);
+            clientResource.updateClient(dataClient.getId(), dataClient);
+            toSave.setClient(dataClient);
+            toSave.setDeviceHealth(HealthDevice.ACTIVE);
+            toSave.setFirstStartInDay("---");
+            toSave.setLastComunication("---");
+            toSave.setLastIpUsed("---");
+            toSave.setLastStartInDay("---");
+            SerialDTO createSerial = new SerialDTO();
+            Instant time = Instant.now();
+            createSerial.setSerialDevice(registerDevice.getSerial());
+            createSerial.setActivationDate(time);
+            //================
+
+            SerialDTO serialDevice = serialService.save(createSerial);
+            toSave.setSerial(serialDevice);
+            DeviceDTO result = deviceService.save(toSave);
+
+            apiResponse.setData(result);
+            status = status.OK;
+            message = "Device registered / Dispositivo registrado";
+        }
+        apiResponse.setMessage(message);
+        apiResponse.setStatus(status);
+
+        return ResponseEntity.status(status).body(apiResponse);
     }
 }

@@ -118,4 +118,10 @@ public class DeviceService {
         log.debug("Request to delete Device : {}", id);
         deviceRepository.deleteById(id);
     }
+
+    @Transactional(readOnly = true)
+    public Optional<DeviceDTO> findDeviceBySerial(String serial) {
+        log.debug("Request to get Device : {}", serial);
+        return deviceRepository.findOneClientBySerialDevice(serial).map(deviceMapper::toDto);
+    }
 }

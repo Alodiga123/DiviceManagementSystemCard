@@ -3,6 +3,7 @@ package com.alodiga.rfidscanner.repository;
 import com.alodiga.rfidscanner.domain.Session;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
@@ -37,4 +38,7 @@ public interface SessionRepository extends JpaRepository<Session, Long>, JpaSpec
 
     @Query("select session from Session session left join fetch session.serial where session.id =:id")
     Optional<Session> findOneWithToOneRelationships(@Param("id") Long id);
+
+    @Query("select ci FROM Session ci WHERE ci.sesionUUID = :sesionUUID")
+    Optional<Session> findOneSession(@Param("sesionUUID") UUID sesionUUID);
 }

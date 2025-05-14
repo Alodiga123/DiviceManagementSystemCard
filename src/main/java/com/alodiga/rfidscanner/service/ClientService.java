@@ -109,4 +109,10 @@ public class ClientService {
         log.debug("Request to delete Client : {}", id);
         clientRepository.deleteById(id);
     }
+
+    @Transactional(readOnly = true)
+    public Optional<ClientDTO> findAClient(String client) {
+        log.debug("Request to get Client : {}", client);
+        return clientRepository.findOneClient(client).map(clientMapper::toDto);
+    }
 }
