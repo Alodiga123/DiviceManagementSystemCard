@@ -18,6 +18,8 @@ import com.alodiga.rfidscanner.service.dto.SessionDTO;
 import com.alodiga.rfidscanner.utils.ApiResponse;
 import com.alodiga.rfidscanner.utils.IPValidator;
 import com.alodiga.rfidscanner.utils.UUIDValidator;
+import com.alodiga.rfidscanner.utils.cmsLoggin;
+import com.alodiga.rfidscanner.utils.sendTransactionCMS;
 import com.alodiga.rfidscanner.web.rest.errors.BadRequestAlertException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -330,7 +332,19 @@ public class ComunicationResource {
             apiResponse.setData(result);
             //ACA SE AGREGA TODO EL PROCESO INTERNO RELACIONADO AL PROCESAMIENTO DE LA TARJETA
             status = status.OK;
+
+            //comunicacion con el DMS
+            String serialDeviceToSend = dataSerialDevice.getSerialDevice().toString();
+            String cardSerial = cardAnalizedDTO.getCardUID();
+            try {
+                String token_cms = cmsLoggin.authenticate();
+                String cmsResponse = sendTransactionCMS.sendTransaction(token_cms, serialDeviceToSend, cardSerial);
+                message = "[!!!!Ç]cms response sucessfully :" + cmsResponse;
+            } catch (Exception e) {
+                message = "failed to connect with cms / fallo la conexion con el cms";
+            }
         }
+
         apiResponse.setMessage(message);
         apiResponse.setStatus(status);
 
